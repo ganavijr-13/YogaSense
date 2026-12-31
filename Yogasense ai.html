@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YogaSense AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+ 
+:root{
+  --bg-app:#05070a;
+  --bg-phone:#0a0f11;
+  --bg-card:#111a1c;
+  --bg-card-2:#0d1517;
+  --border-soft:rgba(168,255,62,0.14);
+  --border-faint:rgba(255,255,255,0.06);
+  --accent:#a6ff3f;
+  --accent-dim:rgba(166,255,63,0.16);
+  --accent-glow:rgba(166,255,63,0.35);
+  --orange:#ffa64d;
+  --red:#ff5c5c;
+  --text-hi:#f4f7f2;
+  --text-mid:#a9b3ae;
+  --text-low:#657069;
+  --radius-lg:22px;
+  --radius-md:16px;
+  --radius-sm:10px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg-app);
+  font-family:'Inter',system-ui,sans-serif;
+  color:var(--text-hi);
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  min-height:100vh;
+  padding:28px 12px;
+}
+.device{
+  width:390px;
+  max-width:100%;
+  background:var(--bg-phone);
+  border-radius:38px;
+  border:1px solid rgba(255,255,255,0.06);
+  box-shadow:0 0 0 8px #000, 0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(166,255,63,0.05);
+  overflow:hidden;
+  position:relative;
+}
+.notch{
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:130px; height:22px; background:#000; border-radius:0 0 16px 16px; z-index:50;
+}
+.screen{
+  min-height:780px;
+  display:none;
+  flex-direction:column;
+  position:relative;
+  animation:fadeIn .35s ease;
+}
+.screen.active{display:flex;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+ 
+/* ---- shared header ---- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 20px 8px 20px;
+}
+.icon-btn{
+  width:38px; height:38px; border-radius:12px; background:var(--bg-card);
+  border:1px solid var(--border-faint); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--text-hi); flex-shrink:0; transition:.15s;
+}
+.icon-btn:active{transform:scale(.92); border-color:var(--border-soft);}
+.topbar-title{font-size:16px; font-weight:700; letter-spacing:.2px;}
+.topbar-title small{display:block; font-size:10px; font-weight:500; color:var(--text-low); letter-spacing:1.5px; text-transform:uppercase; margin-top:2px;}
+ 
+.content{flex:1; overflow-y:auto; padding:0 20px 100px 20px;}
+.content::-webkit-scrollbar{display:none;}
+ 
+/* ---- cards ---- */
+.card{
+  background:linear-gradient(180deg, var(--bg-card), var(--bg-card-2));
+  border:1px solid var(--border-faint);
+  border-radius:var(--radius-lg);
+  padding:18px;
+}
+.card + .card{margin-top:14px;}
+.section-label{
+  font-size:11px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:var(--text-low);
+  margin:22px 0 10px 2px;
+}
+ 
+/* ---- buttons ---- */
+.btn-primary{
+  background:var(--accent); color:#08130a; font-weight:700; border:none; border-radius:14px;
+  padding:15px 18px; font-size:14.5px; display:flex; align-items:center; justify-content:center; gap:8px;
+  cursor:pointer; width:100%; box-shadow:0 6px 22px var(--accent-glow); transition:.15s;
+}
+.btn-primary:active{transform:scale(.98); box-shadow:0 3px 10px var(--accent-glow);}
+.btn-danger{
+  background:var(--red); color:#1a0505; font-weight:700; border:none; border-radius:14px;
+  padding:15px 18px; font-size:14.5px; width:100%; cursor:pointer; transition:.15s;
+  box-shadow:0 6px 22px rgba(255,92,92,0.3);
+}
+.btn-danger:active{transform:scale(.98);}
+.btn-ghost{
+  background:transparent; border:1px solid var(--border-soft); color:var(--text-hi);
+  border-radius:12px; padding:10px 14px; font-size:13px; font-weight:600; cursor:pointer;
+}
+ 
+/* ---- Home ---- */
+.greet-eyebrow{font-size:12px; color:var(--accent); font-weight:700; letter-spacing:.5px; margin-top:2px;}
+.greet-title{font-size:26px; font-weight:800; margin:4px 0 2px 0;}
+.greet-sub{font-size:13px; color:var(--text-mid); margin-bottom:18px;}
+ 
+.hero-card{
+  position:relative; border-radius:var(--radius-lg); overflow:hidden; height:190px;
+  background: radial-gradient(120% 160% at 15% 0%, rgba(166,255,63,0.25), transparent 55%),
+              linear-gradient(160deg,#132018,#0a1210 60%);
+  border:1px solid var(--border-soft);
+  padding:20px; display:flex; flex-direction:column; justify-content:flex-end;
+}
+.hero-figure{
+  position:absolute; right:-10px; top:-10px; width:150px; height:150px; opacity:.9;
+}
+.hero-card h2{font-size:19px; margin:0 0 6px 0; font-weight:800;}
+.hero-card p{font-size:12.5px; color:var(--text-mid); margin:0 0 14px 0; max-width:210px; line-height:1.4;}
+.hero-cta{
+  display:inline-flex; align-items:center; gap:6px; background:var(--accent); color:#08130a;
+  font-weight:700; font-size:13px; padding:10px 16px; border-radius:12px; width:fit-content;
+  cursor:pointer; box-shadow:0 6px 18px var(--accent-glow); border:none;
+}
+ 
+.quick-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+.quick-item{
+  background:var(--bg-card); border:1px solid var(--border-faint); border-radius:16px;
+  padding:14px 6px; display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; transition:.15s;
+}
+.quick-item:active{transform:scale(.95); border-color:var(--border-soft);}
+.quick-item span{font-size:10.5px; color:var(--text-mid); font-weight:600; text-align:center;}
+.quick-icon{width:34px; height:34px; border-radius:10px; background:var(--accent-dim); display:flex; align-items:center; justify-content:center; color:var(--accent);}
+ 
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;}
+.ring-wrap{display:flex; align-items:center; gap:14px;}
+.ring-num{font-size:20px; font-weight:800;}
+.card-title{font-size:12px; color:var(--text-mid); font-weight:600; margin-bottom:2px;}
+.streak-num{font-size:26px; font-weight:800; color:var(--accent);}
+ 
+.bottom-nav{
+  position:absolute; bottom:0; left:0; right:0; height:78px;
+  background:rgba(10,15,17,0.92); backdrop-filter:blur(14px);
+  border-top:1px solid var(--border-faint);
+  display:flex; align-items:center; justify-content:space-around; padding-bottom:14px; z-index:40;
+}
+.nav-item{display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--text-low); cursor:pointer; font-size:10px; font-weight:600;}
+.nav-item.active{color:var(--accent);}
+.nav-item svg{width:21px; height:21px;}
+ 
+/* ---- Pose Selection ---- */
+.search-wrap{position:relative; margin:14px 0 12px 0;}
+.search-wrap input{
+  width:100%; background:var(--bg-card); border:1px solid var(--border-faint); border-radius:14px;
+  padding:13px 14px 13px 40px; color:var(--text-hi); font-size:13.5px; font-family:inherit;
+}
+.search-wrap input:focus{outline:none; border-color:var(--border-soft);}
+.search-wrap svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--text-low);}
+ 
+.chip-row{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px;}
+.chip-row::-webkit-scrollbar{display:none;}
+.chip{
+  flex-shrink:0; padding:9px 16px; border-radius:20px; font-size:12.5px; font-weight:600;
+  background:var(--bg-card); border:1px solid var(--border-faint); color:var(--text-mid); cursor:pointer; transition:.15s;
+}
+.chip.active{background:var(--accent-dim); border-color:var(--accent); color:var(--accent);}
+ 
+.pose-card{
+  display:flex; align-items:center; gap:12px; padding:12px; border-radius:16px;
+  background:var(--bg-card); border:1px solid var(--border-faint); margin-bottom:10px; cursor:pointer; transition:.15s;
+}
+.pose-card.selected{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 0 20px rgba(166,255,63,0.15);}
+.pose-thumb{
+  width:52px; height:52px; border-radius:12px; background:linear-gradient(145deg,#182420,#0d1513);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--accent);
+}
+.pose-info{flex:1; min-width:0;}
+.pose-en{font-size:13.5px; font-weight:700;}
+.pose-sk{font-size:11.5px; color:var(--text-low); margin-top:1px;}
+.pose-diff{font-size:9.5px; color:var(--text-low); background:rgba(255,255,255,0.04); padding:2px 7px; border-radius:8px; margin-top:5px; display:inline-block;}
+ 
+.sticky-cta{position:absolute; left:20px; right:20px; bottom:94px; z-index:30;}
+ 
+/* ---- Live Detection ---- */
+.cam-wrap{
+  position:relative; height:520px; margin:0 -20px; overflow:hidden; background:#000;
+}
+.cam-video, .cam-canvas{position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;}
+.cam-overlay-top{
+  position:absolute; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; z-index:10;
+}
+.pill{
+  background:rgba(0,0,0,0.55); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.1);
+  border-radius:20px; padding:6px 12px; font-size:11px; font-weight:600; display:flex; align-items:center; gap:6px;
+}
+.dot-live{width:7px; height:7px; border-radius:50%; background:var(--red); box-shadow:0 0 8px var(--red); animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.cam-info-card{
+  position:absolute; bottom:14px; left:14px; right:14px; z-index:10;
+  background:rgba(10,15,17,0.82); backdrop-filter:blur(12px); border:1px solid var(--border-soft);
+  border-radius:18px; padding:12px 14px; display:flex; align-items:center; gap:12px;
+}
+.cam-info-thumb{width:44px; height:44px; border-radius:10px; background:var(--accent-dim); display:flex; align-items:center; justify-content:center; color:var(--accent); flex-shrink:0;}
+.conf-badge{margin-left:auto; text-align:right;}
+.conf-num{font-size:18px; font-weight:800; color:var(--accent);}
+.conf-lbl{font-size:9.5px; color:var(--text-low); text-transform:uppercase; letter-spacing:.5px;}
+.live-actions{padding:16px 20px 0 20px;}
+ 
+/* ---- Score screen ---- */
+.score-hero{display:flex; flex-direction:column; align-items:center; padding:26px 0 6px 0;}
+.score-status{margin-top:10px; padding:5px 14px; border-radius:20px; font-size:12px; font-weight:700;}
+.score-msg{font-size:12.5px; color:var(--text-mid); margin-top:6px; text-align:center;}
+.breakdown-row{display:flex; align-items:center; gap:10px; padding:9px 0;}
+.breakdown-label{width:120px; font-size:12.5px; color:var(--text-mid); font-weight:600; flex-shrink:0;}
+.bar-track{flex:1; height:7px; background:rgba(255,255,255,0.06); border-radius:6px; overflow:hidden;}
+.bar-fill{height:100%; border-radius:6px; transition:width .8s ease;}
+.breakdown-val{width:38px; text-align:right; font-size:12px; font-weight:700; color:var(--text-hi);}
+ 
+/* ---- Feedback screen ---- */
+.joint-row{display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-faint);}
+.joint-row:last-child{border-bottom:none;}
+.joint-name{font-size:12.5px; color:var(--text-mid); font-weight:600;}
+.joint-val{display:flex; align-items:center; gap:8px;}
+.joint-angle{font-size:12.5px; font-weight:700;}
+.status-dot{width:8px; height:8px; border-radius:50%;}
+.legend{display:flex; gap:16px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-faint);}
+.legend-item{display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-low);}
+ 
+.feedback-item{display:flex; gap:10px; padding:10px 0;}
+.feedback-icon{width:28px; height:28px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;}
+.feedback-text{font-size:12.5px; color:var(--text-mid); line-height:1.5;}
+.feedback-text b{color:var(--text-hi);}
+ 
+.summary-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center;}
+.summary-grid div span{display:block; font-size:16px; font-weight:800; color:var(--accent);}
+.summary-grid div small{font-size:9.5px; color:var(--text-low); text-transform:uppercase; letter-spacing:.4px;}
+ 
+/* ---- Profile / simple screens ---- */
+.simple-list-item{display:flex; justify-content:space-between; align-items:center; padding:13px 0; border-bottom:1px solid var(--border-faint);}
+.simple-list-item:last-child{border-bottom:none;}
+.avatar-lg{width:64px; height:64px; border-radius:20px; background:var(--accent-dim); display:flex; align-items:center; justify-content:center; color:var(--accent); font-weight:800; font-size:22px;}
+ 
+.empty-state{display:flex; flex-direction:column; align-items:center; text-align:center; padding:50px 20px; color:var(--text-low);}
+.empty-state svg{margin-bottom:12px; opacity:.5;}
+.empty-state p{font-size:12.5px; max-width:220px;}
+ 
+svg{display:block;}
+</style>
+</head>
+<body>
+ 
+<div class="device">
+  <div class="notch"></div>
+ 
+  <!-- ============ HOME ============ -->
+  <div class="screen active" id="screen-home">
+    <div class="topbar">
+      <div class="icon-btn" onclick="toast('Menu')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div>
+      <div class="topbar-title" style="text-align:center;">YogaSense <span style="color:var(--accent)">AI</span><small>AI Powered Yoga Coach</small></div>
+      <div class="icon-btn" onclick="toast('No new notifications')" style="position:relative;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div style="position:absolute; top:6px; right:7px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></div>
+      </div>
+    </div>
+ 
+    <div class="content">
+      <div class="greet-eyebrow" id="home-greeting">Good Morning 👋</div>
+      <div class="greet-title">Ready to flow?</div>
+      <div class="greet-sub">Ready to continue your yoga journey?</div>
+ 
+      <div class="hero-card">
+        <svg class="hero-figure" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(166,255,63,0.18)" stroke-width="1.5"/><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(166,255,63,0.12)" stroke-width="1.5"/></svg>
+        <h2>Start Your Session</h2>
+        <p>Get real-time pose analysis, posture correction and personalized feedback.</p>
+        <button class="hero-cta" onclick="go('poses')">Start Now <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+ 
+      <div class="section-label">Quick Actions</div>
+      <div class="quick-grid">
+        <div class="quick-item" onclick="go('poses')">
+          <div class="quick-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+          <span>Pose Library</span>
+        </div>
+        <div class="quick-item" onclick="go('history')">
+          <div class="quick-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+          <span>History</span>
+        </div>
+        <div class="quick-item" onclick="go('score')">
+          <div class="quick-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 2 5-6"/></svg></div>
+          <span>Progress</span>
+        </div>
+        <div class="quick-item" onclick="go('calendar')">
+          <div class="quick-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+          <span>Calendar</span>
+        </div>
+      </div>
+ 
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Today's Goal</div>
+          <div class="ring-wrap">
+            <svg width="56" height="56" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="6"/>
+              <circle cx="28" cy="28" r="24" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="150.8" stroke-dashoffset="51.2" transform="rotate(-90 28 28)"/>
+            </svg>
+            <div><div class="ring-num">20/30</div><div style="font-size:11px;color:var(--text-low);">minutes</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Current Streak</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="var(--orange)"><path d="M12 2c1 4-4 5-4 9a4 4 0 0 0 8 0c0-1-1-2-1-2 2 1 3 3 3 5a6 6 0 0 1-12 0c0-5 4-7 6-12z"/></svg>
+            <div class="streak-num">7 Days</div>
+          </div>
+          <div style="font-size:11px; color:var(--text-low); margin-top:6px;">Keep it up! 🔥</div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="bottom-nav" id="nav-home"></div>
+  </div>
+ 
+  <!-- ============ POSE SELECTION ============ -->
+  <div class="screen" id="screen-poses">
+    <div class="topbar">
+      <div class="icon-btn" onclick="go('home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div class="topbar-title">Select Pose</div>
+      <div class="icon-btn" onclick="toast('Filters: category chips below')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div>
+    </div>
+    <div class="content" style="padding-bottom:120px;">
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="pose-search" placeholder="Search pose..." oninput="renderPoses()">
+      </div>
+      <div class="chip-row" id="chip-row"></div>
+      <div id="pose-list"></div>
+    </div>
+    <div class="sticky-cta">
+      <button class="btn-primary" onclick="startPractice()">Start Practice</button>
+    </div>
+    <div class="bottom-nav" id="nav-poses"></div>
+  </div>
+ 
+  <!-- ============ LIVE DETECTION ============ -->
+  <div class="screen" id="screen-live">
+    <div class="topbar">
+      <div class="icon-btn" onclick="stopLive(false)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div class="topbar-title">Live Pose Detection</div>
+      <div class="icon-btn" onclick="toast('Settings')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg></div>
+    </div>
+    <div class="cam-wrap">
+      <video class="cam-video" id="cam-video" autoplay playsinline muted></video>
+      <canvas class="cam-canvas" id="cam-canvas"></canvas>
+      <div class="cam-overlay-top">
+        <div class="pill"><span class="dot-live"></span> Camera Active</div>
+        <div class="pill" id="cam-timer">00:00</div>
+        <div class="pill" id="cam-fps">30 FPS</div>
+      </div>
+      <div class="cam-info-card">
+        <div class="cam-info-thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M12 13l-4 6M12 13l4 6M7 10l5-1 5 1"/></svg></div>
+        <div>
+          <div style="font-size:13.5px; font-weight:700;" id="live-pose-sk">Vrikshasana</div>
+          <div style="font-size:11px; color:var(--text-low);" id="live-pose-en">Tree Pose</div>
+        </div>
+        <div class="conf-badge"><div class="conf-num" id="live-conf">96%</div><div class="conf-lbl">Confidence</div></div>
+      </div>
+    </div>
+    <div class="live-actions">
+      <button class="btn-danger" onclick="stopLive(true)">Stop Session</button>
+    </div>
+    <div class="bottom-nav" id="nav-live"></div>
+  </div>
+ 
+  <!-- ============ POSTURE SCORE ============ -->
+  <div class="screen" id="screen-score">
+    <div class="topbar">
+      <div class="icon-btn" onclick="go('home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div class="topbar-title">Posture Score</div>
+      <div class="icon-btn" onclick="go('feedback')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3l7 7-11 11H3v-7z"/></svg></div>
+    </div>
+    <div class="content">
+      <div class="score-hero">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12"/>
+          <circle id="score-ring" cx="75" cy="75" r="64" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round"
+            stroke-dasharray="402.1" stroke-dashoffset="402.1" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset 1s ease;"/>
+          <text x="75" y="70" text-anchor="middle" font-size="30" font-weight="800" fill="#f4f7f2" id="score-num-text">--</text>
+          <text x="75" y="90" text-anchor="middle" font-size="11" fill="#657069">/ 100</text>
+        </svg>
+        <div class="score-status" id="score-status">Analyzing</div>
+        <div class="score-msg" id="score-msg">Complete a live session to see your score.</div>
+      </div>
+ 
+      <div class="section-label">Score Breakdown</div>
+      <div class="card" id="breakdown-card"></div>
+ 
+      <div class="section-label">Score Trend (Last 7 Sessions)</div>
+      <div class="card">
+        <svg id="trend-chart" width="100%" height="120" viewBox="0 0 320 120"></svg>
+        <div id="trend-dates" style="display:flex; justify-content:space-between; margin-top:6px; font-size:9.5px; color:var(--text-low);"></div>
+      </div>
+    </div>
+    <div class="bottom-nav" id="nav-score"></div>
+  </div>
+ 
+  <!-- ============ FEEDBACK ============ -->
+  <div class="screen" id="screen-feedback">
+    <div class="topbar">
+      <div class="icon-btn" onclick="go('score')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div class="topbar-title">Personalized Feedback</div>
+      <div class="icon-btn" onclick="toast('Playing audio feedback')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></div>
+    </div>
+    <div class="content">
+      <div class="section-label">Joint Alignment</div>
+      <div class="card">
+        <div id="joint-list"></div>
+        <div class="legend">
+          <div class="legend-item"><span class="status-dot" style="background:var(--accent)"></span>Good</div>
+          <div class="legend-item"><span class="status-dot" style="background:var(--orange)"></span>Slight</div>
+          <div class="legend-item"><span class="status-dot" style="background:var(--red)"></span>Poor</div>
+        </div>
+      </div>
+ 
+      <div class="section-label">Feedback</div>
+      <div class="card" id="feedback-card"></div>
+ 
+      <div class="section-label">Session Summary</div>
+      <div class="card">
+        <div class="summary-grid" id="summary-grid"></div>
+      </div>
+    </div>
+    <div class="sticky-cta">
+      <button class="btn-primary" onclick="finishSession()">Finish Session</button>
+    </div>
+    <div class="bottom-nav" id="nav-feedback"></div>
+  </div>
+ 
+  <!-- ============ HISTORY ============ -->
+  <div class="screen" id="screen-history">
+    <div class="topbar">
+      <div class="icon-btn" onclick="go('home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div class="topbar-title">Session History</div>
+      <div style="width:38px;"></div>
+    </div>
+    <div class="content" id="history-content"></div>
+    <div class="bottom-nav" id="nav-history"></div>
+  </div>
+ 
+  <!-- ============ CALENDAR ============ -->
+  <div class="screen" id="screen-calendar">
+    <div class="topbar">
+      <div class="icon-btn" onclick="go('home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div class="topbar-title">Practice Calendar</div>
+      <div style="width:38px;"></div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center;">
+          <div style="font-size:10px; color:var(--text-low);">S</div><div style="font-size:10px; color:var(--text-low);">M</div><div style="font-size:10px; color:var(--text-low);">T</div><div style="font-size:10px; color:var(--text-low);">W</div><div style="font-size:10px; color:var(--text-low);">T</div><div style="font-size:10px; color:var(--text-low);">F</div><div style="font-size:10px; color:var(--text-low);">S</div>
+        </div>
+        <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px;"></div>
+      </div>
+    </div>
+    <div class="bottom-nav" id="nav-calendar"></div>
+  </div>
+ 
+  <!-- ============ PROFILE ============ -->
+  <div class="screen" id="screen-profile">
+    <div class="topbar">
+      <div class="icon-btn" onclick="go('home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <div class="topbar-title">Profile</div>
+      <div style="width:38px;"></div>
+    </div>
+    <div class="content">
+      <div class="card" style="display:flex; align-items:center; gap:14px;">
+        <div class="avatar-lg">JS</div>
+        <div>
+          <div style="font-size:16px; font-weight:800;">Jamie Suri</div>
+          <div style="font-size:11.5px; color:var(--text-low); margin-top:2px;">Intermediate · Goal: 30 min/day</div>
+        </div>
+      </div>
+      <div class="section-label">Settings</div>
+      <div class="card">
+        <div class="simple-list-item"><span style="font-size:13px;">Preferred duration</span><span style="color:var(--text-low); font-size:12px;">30 min</span></div>
+        <div class="simple-list-item"><span style="font-size:13px;">Experience level</span><span style="color:var(--text-low); font-size:12px;">Intermediate</span></div>
+        <div class="simple-list-item"><span style="font-size:13px;">Camera permission</span><span style="color:var(--accent); font-size:12px;" id="cam-perm-status">Checking…</span></div>
+      </div>
+    </div>
+    <div class="bottom-nav" id="nav-profile"></div>
+  </div>
+ 
+</div>
+ 
+<div id="toast" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:#12181a; border:1px solid var(--border-soft); color:#fff; padding:10px 16px; border-radius:12px; font-size:12.5px; opacity:0; transition:.25s; z-index:999; pointer-events:none;"></div>
+ 
+<script>
+/* ============================================================
+   YOGASENSE AI — interactive front-end prototype
+   Pose-analysis pipeline: Camera → Pose Detection → Joint
+   Coordinates → Joint Angles → Alignment Analysis → Score → Feedback
+   This demo simulates the estimation layer (MediaPipe/MoveNet/
+   TensorFlow.js hook point marked below) with realistic jittered
+   data so every screen is fully interactive without a model.
+   ============================================================ */
+ 
+// ---------- Data model ----------
+const POSES = [
+  {id:'tadasana', sk:'Tadasana', en:'Mountain Pose', cat:'Standing', diff:'Beginner',
+    joints:{ shoulder:178, elbow:179, hip:178, knee:178, spine:2 }},
+  {id:'vrikshasana', sk:'Vrikshasana', en:'Tree Pose', cat:'Standing', diff:'Beginner',
+    joints:{ shoulder:170, elbow:175, hip:160, knee:45, spine:5 }},
+  {id:'trikonasana', sk:'Trikonasana', en:'Triangle Pose', cat:'Standing', diff:'Intermediate',
+    joints:{ shoulder:165, elbow:178, hip:120, knee:172, spine:28 }},
+  {id:'virabhadrasana1', sk:'Virabhadrasana I', en:'Warrior I Pose', cat:'Standing', diff:'Intermediate',
+    joints:{ shoulder:172, elbow:176, hip:130, knee:95, spine:8 }},
+  {id:'bhujangasana', sk:'Bhujangasana', en:'Cobra Pose', cat:'Backbend', diff:'Beginner',
+    joints:{ shoulder:150, elbow:140, hip:175, knee:178, spine:35 }},
+  {id:'downdog', sk:'Adho Mukha Svanasana', en:'Downward Facing Dog', cat:'Invert', diff:'Beginner',
+    joints:{ shoulder:172, elbow:176, hip:80, knee:170, spine:10 }},
+  {id:'setubandhasana', sk:'Setu Bandhasana', en:'Bridge Pose', cat:'Backbend', diff:'Intermediate',
+    joints:{ shoulder:150, elbow:170, hip:165, knee:90, spine:18 }},
+  {id:'padmasana', sk:'Padmasana', en:'Lotus Pose', cat:'Seated', diff:'Advanced',
+    joints:{ shoulder:175, elbow:170, hip:70, knee:35, spine:3 }},
+];
+const CATEGORIES = ['All','Standing','Seated','Backbend','Invert'];
+ 
+const state = {
+  screen:'home',
+  category:'All',
+  selectedPoseId:null,
+  liveTimer:0,
+  liveInterval:null,
+  liveConfidence:96,
+  liveJoints:null,
+  lastAnalysis:null,
+  sessions:[
+    {date:'Aug 15', score:72},{date:'Aug 16', score:76},{date:'Aug 17', score:81},
+    {date:'Aug 18', score:84},{date:'Aug 19', score:87},{date:'Aug 20', score:84},
+    {date:'Aug 21', score:87},
+  ],
+  streak:7,
+};
+ 
+// ---------- Navigation ----------
+const NAV_ITEMS = [
+  {key:'home', label:'Home', icon:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'},
+  {key:'live', label:'Live', icon:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>'},
+  {key:'poses', label:'Library', icon:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'},
+  {key:'score', label:'Progress', icon:'<path d="M3 3v18h18"/><path d="M7 15l3-4 3 2 5-6"/>'},
+  {key:'profile', label:'Profile', icon:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'},
+];
+function buildNavs(){
+  document.querySelectorAll('.bottom-nav').forEach(nav=>{
+    nav.innerHTML = NAV_ITEMS.map(it=>`
+      <div class="nav-item" data-key="${it.key}" onclick="go('${it.key === 'live' ? (state.selectedPoseId? 'live':'poses') : it.key}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${it.icon}</svg>
+        <span>${it.label}</span>
+      </div>`).join('');
+  });
+}
+function go(screen){
+  if(screen==='live' && !state.selectedPoseId){ screen='poses'; toast('Pick a pose first'); }
+  if(state.screen==='live' && screen!=='live'){ pauseLiveLoop(); }
+  state.screen = screen;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=> n.classList.toggle('active', n.dataset.key===screen || (screen==='live'&&n.dataset.key==='live')));
+  if(screen==='poses') renderPoses();
+  if(screen==='score') renderScore();
+  if(screen==='feedback') renderFeedback();
+  if(screen==='live') startLive();
+  if(screen==='history') renderHistory();
+  if(screen==='calendar') renderCalendar();
+}
+ 
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity=1; t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>{ t.style.opacity=0; t.style.transform='translateX(-50%) translateY(20px)'; }, 1800);
+}
+ 
+// ---------- Home greeting ----------
+(function setGreeting(){
+  const h = new Date().getHours();
+  const g = h<12? 'Good Morning 👋' : h<18? 'Good Afternoon 👋' : 'Good Evening 👋';
+  document.getElementById('home-greeting').textContent = g;
+})();
+ 
+// ---------- Pose Selection ----------
+function renderChips(){
+  const row = document.getElementById('chip-row');
+  row.innerHTML = CATEGORIES.map(c=>`<div class="chip ${c===state.category?'active':''}" onclick="setCategory('${c}')">${c}</div>`).join('');
+}
+function setCategory(c){ state.category=c; renderChips(); renderPoses(); }
+function renderPoses(){
+  renderChips();
+  const q = (document.getElementById('pose-search').value||'').toLowerCase();
+  const list = POSES.filter(p=>{
+    const matchCat = state.category==='All' || p.cat===state.category;
+    const matchQ = !q || p.en.toLowerCase().includes(q) || p.sk.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  const el = document.getElementById('pose-list');
+  if(!list.length){
+    el.innerHTML = `<div class="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <p>No poses match your search. Try a different name or category.</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map(p=>`
+    <div class="pose-card ${state.selectedPoseId===p.id?'selected':''}" onclick="selectPose('${p.id}')">
+      <div class="pose-thumb"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M12 13l-4 6M12 13l4 6M7 10l5-1 5 1"/></svg></div>
+      <div class="pose-info">
+        <div class="pose-en">${p.en}</div>
+        <div class="pose-sk">${p.sk}</div>
+        <div class="pose-diff">${p.diff}</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${state.selectedPoseId===p.id?'var(--accent)':'var(--text-low)'}" stroke-width="2.3"><path d="M9 6l6 6-6 6"/></svg>
+    </div>`).join('');
+}
+function selectPose(id){ state.selectedPoseId = id; renderPoses(); }
+function startPractice(){
+  if(!state.selectedPoseId){ toast('Select a pose to begin'); return; }
+  go('live');
+}
+ 
+// ---------- Live detection (simulated pipeline) ----------
+let camStream = null;
+async function startLive(){
+  const pose = POSES.find(p=>p.id===state.selectedPoseId) || POSES[1];
+  document.getElementById('live-pose-sk').textContent = pose.sk;
+  document.getElementById('live-pose-en').textContent = pose.en;
+  state.liveTimer = 0;
+  document.getElementById('cam-timer').textContent = '00:00';
+ 
+  // try real camera; fall back to demo silhouette mode
+  const video = document.getElementById('cam-video');
+  const canvas = document.getElementById('cam-canvas');
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    video.srcObject = camStream;
+    document.getElementById('cam-perm-status') && (document.getElementById('cam-perm-status').textContent='Granted');
+  }catch(e){
+    video.style.display='none';
+    canvas.style.background = 'radial-gradient(circle at 50% 35%, #101a17, #05070a 70%)';
+    toast('No camera found — running in demo mode');
+    if(document.getElementById('cam-perm-status')) document.getElementById('cam-perm-status').textContent='Demo mode';
+  }
+ 
+  const resize = ()=>{ canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; };
+  resize(); window.addEventListener('resize', resize);
+ 
+  // simulate joint angles drifting toward pose targets over time (improving posture as "AI corrects" user)
+  state.liveJoints = {shoulder:150, elbow:150, hip:140, knee:150, spine:20};
+  clearInterval(state.liveInterval);
+  state.liveInterval = setInterval(()=>{
+    state.liveTimer++;
+    const mm = String(Math.floor(state.liveTimer/60)).padStart(2,'0');
+    const ss = String(state.liveTimer%60).padStart(2,'0');
+    document.getElementById('cam-timer').textContent = `${mm}:${ss}`;
+ 
+    // drift joints toward target with noise (simulated MediaPipe/MoveNet output)
+    for(const k in pose.joints){
+      const target = pose.joints[k];
+      const cur = state.liveJoints[k];
+      const step = (target-cur)*0.12 + (Math.random()-0.5)*4;
+      state.liveJoints[k] = cur + step;
+    }
+    const conf = Math.min(99, 60 + state.liveTimer*2 + Math.round((Math.random()-0.5)*4));
+    state.liveConfidence = conf;
+    document.getElementById('live-conf').textContent = conf+'%';
+    drawSkeleton(canvas, pose);
+    if(state.liveTimer>=18) { /* enough data collected */ }
+  }, 1000);
+}
+function pauseLiveLoop(){
+  clearInterval(state.liveInterval);
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+}
+function stopLive(analyze){
+  pauseLiveLoop();
+  if(analyze){
+    analyzeSession();
+    go('score');
+  } else {
+    go('poses');
+  }
+}
+function jointColor(cur, target){
+  const diff = Math.abs(cur-target);
+  if(diff<=8) return getCss('--accent');
+  if(diff<=18) return getCss('--orange');
+  return getCss('--red');
+}
+function getCss(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+ 
+function drawSkeleton(canvas, pose){
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const cx = w/2;
+  const t = Date.now()/700;
+  const sway = Math.sin(t)*4;
+ 
+  // simple normalized skeleton keypoints (head, shoulders, elbows, wrists, spine, hips, knees, ankles)
+  const pts = {
+    head:[cx+sway, h*0.14],
+    lsh:[cx-38+sway, h*0.24], rsh:[cx+38+sway, h*0.24],
+    lel:[cx-58+sway*1.3, h*0.34], rel:[cx+58+sway*1.3, h*0.34],
+    lwr:[cx-64+sway*1.5, h*0.44], rwr:[cx+64+sway*1.5, h*0.44],
+    spine:[cx+sway*0.6, h*0.38],
+    lhip:[cx-22+sway*0.6, h*0.52], rhip:[cx+22+sway*0.6, h*0.52],
+    lknee:[cx-26+sway*0.4, h*0.7], rknee:[cx+26+sway*0.4, h*0.7],
+    lank:[cx-24+sway*0.2, h*0.88], rank:[cx+24+sway*0.2, h*0.88],
+  };
+  const bones = [['head','lsh'],['head','rsh'],['lsh','rsh'],['lsh','lel'],['lel','lwr'],
+    ['rsh','rel'],['rel','rwr'],['lsh','lhip'],['rsh','rhip'],['lhip','rhip'],
+    ['lhip','lknee'],['lknee','lank'],['rhip','rknee'],['rknee','rank']];
+ 
+  const j = state.liveJoints || {};
+  const kneeColor = jointColor(j.knee||150, pose.joints.knee);
+  const hipColor = jointColor(j.hip||150, pose.joints.hip);
+  const shColor = jointColor(j.shoulder||150, pose.joints.shoulder);
+  const spineColor = jointColor(j.spine||150, pose.joints.spine + 10 > 30 ? j.spine : pose.joints.spine);
+ 
+  ctx.lineWidth = 3.5;
+  ctx.lineCap='round';
+  bones.forEach(([a,b])=>{
+    let c = getCss('--accent');
+    if(a.includes('knee')||b.includes('knee')) c = kneeColor;
+    else if(a.includes('hip')||b.includes('hip')) c = hipColor;
+    else if(a==='lsh'||a==='rsh'||b==='lsh'||b==='rsh') c = shColor;
+    ctx.strokeStyle = c;
+    ctx.shadowColor = c; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.moveTo(...pts[a]); ctx.lineTo(...pts[b]); ctx.stroke();
+  });
+  ctx.shadowBlur = 0;
+  Object.entries(pts).forEach(([k,[x,y]])=>{
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(x,y, k==='head'?9:4.5, 0, Math.PI*2); ctx.fill();
+  });
+}
+ 
+// ---------- Analysis pipeline: joints -> score -> feedback ----------
+function analyzeSession(){
+  const pose = POSES.find(p=>p.id===state.selectedPoseId) || POSES[1];
+  const j = state.liveJoints;
+  const jointNames = [
+    {key:'shoulder', label:'Left Shoulder', target:pose.joints.shoulder},
+    {key:'shoulder2', label:'Right Shoulder', target:pose.joints.shoulder-2},
+    {key:'elbow', label:'Left Elbow', target:pose.joints.elbow},
+    {key:'elbow2', label:'Right Elbow', target:pose.joints.elbow-1},
+    {key:'hip', label:'Left Hip', target:pose.joints.hip},
+    {key:'knee', label:'Left Knee', target:pose.joints.knee},
+    {key:'knee2', label:'Right Knee', target:pose.joints.knee+3},
+    {key:'spine', label:'Spine', target:pose.joints.spine},
+  ];
+  const analysis = jointNames.map(jn=>{
+    const base = j[jn.key.replace(/2$/,'')] ?? jn.target;
+    const val = Math.round(base + (Math.random()-0.5)*6);
+    const diff = Math.abs(val-jn.target);
+    const status = diff<=8? 'Good' : diff<=18? 'Slight':'Poor';
+    return {...jn, value:val, status, diff};
+  });
+ 
+  const breakdown = {
+    'Overall Alignment': avgScore(analysis),
+    'Shoulder Alignment': scoreFor(analysis,'shoulder'),
+    'Hip Alignment': scoreFor(analysis,'hip'),
+    'Knee Alignment': scoreFor(analysis,'knee'),
+    'Torso Alignment': scoreFor(analysis,'spine'),
+    'Balance & Stability': Math.max(60, Math.round(state.liveConfidence*0.9)),
+  };
+  const overall = breakdown['Overall Alignment'];
+ 
+  state.lastAnalysis = {
+    pose, analysis, breakdown, overall,
+    confidence: state.liveConfidence,
+    duration: state.liveTimer,
+    calories: Math.max(12, Math.round(state.liveTimer*0.55)),
+    posesCount: 1,
+  };
+  state.sessions.push({date: shortDate(), score: overall});
+  if(state.sessions.length>7) state.sessions.shift();
+}
+function scoreFor(analysis, key){
+  const rows = analysis.filter(a=>a.key.startsWith(key));
+  return Math.round(rows.reduce((s,r)=>s+scoreFromDiff(r.diff),0)/rows.length);
+}
+function avgScore(analysis){
+  return Math.round(analysis.reduce((s,r)=>s+scoreFromDiff(r.diff),0)/analysis.length);
+}
+function scoreFromDiff(diff){ return Math.max(45, Math.round(100 - diff*2.6)); }
+function shortDate(){
+  const d = new Date();
+  return d.toLocaleDateString('en-US',{month:'short', day:'numeric'});
+}
+ 
+// ---------- Render: Score screen ----------
+function renderScore(){
+  const a = state.lastAnalysis;
+  const ring = document.getElementById('score-ring');
+  const circumference = 2*Math.PI*64;
+  const overall = a? a.overall : Math.round(state.sessions[state.sessions.length-1].score);
+  const offset = circumference - (overall/100)*circumference;
+  ring.style.strokeDashoffset = offset;
+  ring.setAttribute('stroke', overall>=80? getCss('--accent') : overall>=60? getCss('--orange') : getCss('--red'));
+  document.getElementById('score-num-text').textContent = overall;
+  const statusEl = document.getElementById('score-status');
+  const status = overall>=85?'Excellent': overall>=70?'Good': overall>=55?'Fair':'Needs Work';
+  statusEl.textContent = status;
+  statusEl.style.background = overall>=70? 'rgba(166,255,63,0.14)' : overall>=55?'rgba(255,166,77,0.14)':'rgba(255,92,92,0.14)';
+  statusEl.style.color = overall>=70? getCss('--accent') : overall>=55? getCss('--orange') : getCss('--red');
+  document.getElementById('score-msg').textContent = a
+    ? (overall>=85? 'You are doing great! Keep it up.' : overall>=70? 'Solid session — small tweaks will sharpen your form.' : 'Good effort — focus on the flagged joints next time.')
+    : 'Complete a live session to see your latest score.';
+ 
+  const breakdown = a? a.breakdown : {'Overall Alignment':87,'Shoulder Alignment':92,'Hip Alignment':86,'Knee Alignment':78,'Torso Alignment':84,'Balance & Stability':89};
+  const card = document.getElementById('breakdown-card');
+  card.innerHTML = Object.entries(breakdown).map(([label,val])=>{
+    const color = val>=80? getCss('--accent') : val>=60? getCss('--orange') : getCss('--red');
+    return `<div class="breakdown-row">
+      <div class="breakdown-label">${label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${val}%; background:${color};"></div></div>
+      <div class="breakdown-val">${val}</div>
+    </div>`;
+  }).join('');
+ 
+  renderTrendChart();
+}
+function renderTrendChart(){
+  const data = state.sessions;
+  const svg = document.getElementById('trend-chart');
+  const W=320, H=120, pad=14;
+  const max=100, min=50;
+  const stepX = (W-pad*2)/(data.length-1);
+  const pts = data.map((d,i)=>{
+    const x = pad + i*stepX;
+    const y = H-pad - ((d.score-min)/(max-min))*(H-pad*2);
+    return [x,y];
+  });
+  const linePath = pts.map((p,i)=> (i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaPath = linePath + ` L${pts[pts.length-1][0]},${H-pad} L${pts[0][0]},${H-pad} Z`;
+  svg.innerHTML = `
+    <defs><linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${areaPath}" fill="url(#trendGrad)" stroke="none"/>
+    <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#0a0f11" stroke="var(--accent)" stroke-width="2"/>`).join('')}
+  `;
+  document.getElementById('trend-dates').innerHTML = data.map(d=>`<span>${d.date}</span>`).join('');
+}
+ 
+// ---------- Render: Feedback screen ----------
+function renderFeedback(){
+  const a = state.lastAnalysis;
+  const analysis = a? a.analysis : [
+    {label:'Left Shoulder', value:178, status:'Good'},{label:'Right Shoulder', value:176, status:'Good'},
+    {label:'Left Elbow', value:180, status:'Good'},{label:'Right Elbow', value:179, status:'Good'},
+    {label:'Left Hip', value:174, status:'Good'},{label:'Left Knee', value:167, status:'Slight'},
+    {label:'Right Knee', value:178, status:'Good'},{label:'Spine', value:2, status:'Good'},
+  ];
+  const jointList = document.getElementById('joint-list');
+  jointList.innerHTML = analysis.map(j=>{
+    const color = j.status==='Good'? getCss('--accent') : j.status==='Slight'? getCss('--orange') : getCss('--red');
+    return `<div class="joint-row">
+      <div class="joint-name">${j.label}</div>
+      <div class="joint-val"><span class="joint-angle" style="color:${color}">${Math.round(j.value)}°</span><span class="status-dot" style="background:${color}"></span></div>
+    </div>`;
+  }).join('');
+ 
+  const worst = [...analysis].sort((x,y)=> (y.diff||0)-(x.diff||0))[0];
+  const good = analysis.filter(j=>j.status==='Good').length;
+  const fbCard = document.getElementById('feedback-card');
+  const items = [
+    {type:'good', icon:'✓', text:`Great! <b>${good} of ${analysis.length} joints</b> are in good alignment.`},
+  ];
+  if(worst && worst.status!=='Good'){
+    items.push({type:'warn', icon:'!', text:`<b>${worst.label}</b> is ${worst.status.toLowerCase()==='slight'?'slightly':'noticeably'} off target (${Math.round(worst.value)}°).`});
+    items.push({type:'suggest', icon:'→', text:`Try to keep your ${worst.label.toLowerCase()} aligned — ease into the pose slowly and re-check with the mirror or camera.`});
+  } else {
+    items.push({type:'suggest', icon:'→', text:`Keep your torso upright and chest open to maintain this form.`});
+  }
+  items.push({type:'suggest', icon:'✦', text:`Keep breathing steady — a relaxed breath keeps muscles from over-correcting.`});
+  fbCard.innerHTML = items.map(it=>{
+    const bg = it.type==='good'? 'rgba(166,255,63,0.14)' : it.type==='warn'? 'rgba(255,166,77,0.14)':'rgba(255,255,255,0.06)';
+    const color = it.type==='good'? getCss('--accent') : it.type==='warn'? getCss('--orange') : getCss('--text-mid');
+    return `<div class="feedback-item">
+      <div class="feedback-icon" style="background:${bg}; color:${color}; font-weight:800; font-size:13px;">${it.icon}</div>
+      <div class="feedback-text">${it.text}</div>
+    </div>`;
+  }).join('');
+ 
+  const dur = a? a.duration : 624;
+  const mm = String(Math.floor(dur/60)).padStart(2,'0'), ss=String(dur%60).padStart(2,'0');
+  const summary = {
+    'Time': a? `${mm}:${ss}` : '10:24',
+    'Calories': (a? a.calories : 58)+' kcal',
+    'Poses': a? a.posesCount : 5,
+    'Avg. Score': a? a.overall : 82,
+  };
+  document.getElementById('summary-grid').innerHTML = Object.entries(summary).map(([k,v])=>`<div><span>${v}</span><small>${k}</small></div>`).join('');
+}
+function finishSession(){
+  toast('Session saved to your history 🎉');
+  go('home');
+}
+ 
+// ---------- History & Calendar (simple derived screens) ----------
+function renderHistory(){
+  const el = document.getElementById('history-content');
+  const rows = [...state.sessions].reverse();
+  el.innerHTML = `<div class="card">` + rows.map((s,i)=>`
+    <div class="simple-list-item">
+      <div>
+        <div style="font-size:13px; font-weight:700;">${s.date}</div>
+        <div style="font-size:11px; color:var(--text-low);">${state.lastAnalysis? state.lastAnalysis.pose.en : 'Mixed practice'}</div>
+      </div>
+      <div style="font-size:15px; font-weight:800; color:${s.score>=80?'var(--accent)':s.score>=60?'var(--orange)':'var(--red)'};">${s.score}</div>
+    </div>`).join('') + `</div>`;
+}
+function renderCalendar(){
+  const grid = document.getElementById('cal-grid');
+  const daysInMonth = 30;
+  const practiced = new Set([2,3,4,7,8,11,14,15,16,19,20,21,22,25,26,27]); // demo streak pattern
+  let html='';
+  for(let d=1; d<=daysInMonth; d++){
+    const active = practiced.has(d);
+    html += `<div style="aspect-ratio:1; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:600;
+      background:${active? 'var(--accent-dim)':'rgba(255,255,255,0.03)'}; color:${active? 'var(--accent)':'var(--text-low)'}; border:1px solid ${active?'var(--border-soft)':'transparent'};">${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+ 
+// ---------- Camera permission probe for profile screen ----------
+navigator.permissions?.query?.({name:'camera'}).then(res=>{
+  const el = document.getElementById('cam-perm-status');
+  if(el) el.textContent = res.state==='granted'?'Granted':res.state==='denied'?'Denied':'Not requested';
+}).catch(()=>{});
+ 
+// ---------- Init ----------
+buildNavs();
+renderPoses();
+go('home');
+</script>
+</body>
+</html>
+ 
